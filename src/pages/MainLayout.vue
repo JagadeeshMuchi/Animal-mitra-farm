@@ -1,8 +1,10 @@
 <script setup>
+import { useRouter } from 'vue-router'
 import { useAppContextStore } from '@/stores/appContextStore'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 
+const router = useRouter()
 const store = useAppContextStore()
 const userOptions = ['You', 'Mama']
 
@@ -14,6 +16,11 @@ const navItems = [
   { to: '/breeding', key: 'breeding', icon: 'pi pi-calendar-plus' },
   { to: '/ledger', key: 'ledger', icon: 'pi pi-wallet' },
 ]
+
+function handleLogout() {
+  localStorage.removeItem('mm_token')
+  router.push('/login')
+}
 </script>
 
 <template>
@@ -65,6 +72,14 @@ const navItems = [
             outlined
             size="small"
             @click="store.toggleLang"
+          />
+          <Button
+            :label="store.lang === 'TE' ? 'లాగౌట్' : 'Logout'"
+            icon="pi pi-sign-out"
+            severity="danger"
+            outlined
+            size="small"
+            @click="handleLogout"
           />
         </div>
       </header>

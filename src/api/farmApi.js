@@ -1,6 +1,8 @@
 import httpClient from './httpClient'
 
 export const farmApi = {
+    //Login 
+     checkLoginUser:()=>httpClient.get('/login'),
   // Dashboard
   getDashboard: () => httpClient.get('/dashboard'),
 
@@ -24,4 +26,5 @@ export const farmApi = {
   // Partner Ledger
   getLedger: () => httpClient.get('/ledger'),
   addLedgerEntry: (payload) => httpClient.post('/ledger', payload),
+
 }
