@@ -1,0 +1,66 @@
+================================================================================
+DOCUMENT 2: MEKALA MITRA - MOBILE APP SPECIFICATION (PHASE 2)
+Tech Stack: Vue 3 PWA (vite-plugin-pwa) + Dexie.js (Offline) + Capacitor Android
+Backend Connection: Connects to the exact same .NET 8/9 Web API as Web App
+Target Devices: Android Phones (Used Inside the Metal Shed in Srikakulam)
+Access Mode: Direct Open (No Login) with Large Touch UI & Telugu Support
+================================================================================
+
+1. MOBILE APP PURPOSE & FIELD CONSTRAINTS
+--------------------------------------------------------------------------------
+- Primary Role: Fast, one-handed data entry inside the goat shed during
+  feeding, weighing, and vaccination days.
+- Key Field Challenges Solved:
+  * Weak mobile signal inside the metal shed -> Offline-first local storage.
+  * Non-technical farm operator (Mama / Staff) -> Extra-large buttons,
+    minimal typing, and full Telugu language labels.
+  * Dusty/busy hands -> Numeric keypad entry and camera QR/tag scan.
+
+2. MOBILE NAVIGATION & SCREEN LAYOUT
+--------------------------------------------------------------------------------
+- Top Bar:
+  * Offline/Online Sync Indicator (Green dot = Synced | Orange = Saved Offline)
+  * User Toggle: [ You ] | [ Mama ]
+  * Language Switch: [ EN ] | [ తెలుగు ]
+- Fixed Bottom Navigation Bar (4 Large Thumb Tabs):
+  1. Home (హోమ్ - Alerts)
+  2. Weigh (బరువు - Quick Weight)
+  3. Health (టీకాలు - Vaccines)
+  4. Goats (మేకలు - Herd List)
+
+3. MOBILE SCREENS & INTERACTIONS
+--------------------------------------------------------------------------------
+[Tab 1] Home (Daily Action Cards)
+- Displays only urgent today/this-week action cards (no complex charts):
+  * Red Card: Overdue Vaccines / Deworming (with 1-tap "Mark All Done").
+  * Amber Card: Pregnant Does due for delivery within 10 days.
+  * Quick Action Buttons: "+ Add Expense (ఖర్చు)", "+ Record Birth (పిల్ల పుట్టుక)".
+
+[Tab 2] Quick Weigh Screen (10-Second Shed Entry)
+- Step 1: Type 3-digit Ear-Tag # (e.g., "014") or scan tag with phone camera.
+- Step 2: Shows goat photo, last weight, and days elapsed automatically.
+- Step 3: Enter new weight on large numeric keypad and tap "Save (సేవ్)".
+- Instant Feedback: Displays large Green/Yellow/Red ADG badge immediately
+  (e.g., "+105 g/day - Good Growth") so Mama sees feed results on the spot.
+
+[Tab 3] Health & Vaccine Checklist
+- Simple to-do list grouped by "Due Today" and "Upcoming (7 Days)".
+- Tap checkbox next to a vaccine -> records today's date, medicine name,
+  and active operator ("Mama") offline or online.
+
+[Tab 4] Mobile Herd Directory
+- Large search bar at top for Tag Number + filter pills (All | Kids | Pregnant).
+- Tapping a goat card opens a clean summary sheet: Photo, Age, Mother Tag,
+  Last 3 Weights, and Last Vaccine Date.
+
+4. OFFLINE SYNC & MOBILE CONVERSION ARCHITECTURE
+--------------------------------------------------------------------------------
+- Step A (PWA Conversion - 1 Hour):
+  * Enable vite-plugin-pwa with Service Worker caching for static assets.
+  * Store offline WeightLogs and HealthRecords in browser IndexedDB (Dexie.js).
+  * Background Sync automatically pushes queued records to .NET API once
+    4G/5G or Wi-Fi reconnects.
+- Step B (Native Android APK via Capacitor - Optional):
+  * Run `npx cap add android` on the Vue 3 project to package an installable
+    `.apk` with native camera barcode scanning and local push notifications.
+================================================================================

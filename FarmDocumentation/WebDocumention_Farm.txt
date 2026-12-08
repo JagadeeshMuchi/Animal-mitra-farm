@@ -1,0 +1,83 @@
+================================================================================
+DOCUMENT 1: MEKALA MITRA - WEB APPLICATION SPECIFICATION (PHASE 1)
+Tech Stack: Vue 3 + TypeScript + Tailwind CSS + .NET 8/9 Web API + PostgreSQL
+Target Devices: Desktop / Laptop Browser (Primary) + Tablet Browser
+Access Mode: Direct Open (No Login / No Password) with "You / Mama" Switcher
+================================================================================
+
+1. WEB APP PURPOSE & TARGET USERS
+--------------------------------------------------------------------------------
+- Primary Role: Management, bulk data entry, analytics, breeding selection,
+  and partnership accounting from home or office.
+- Users:
+  * You (Tech & Analytics Partner): Full access to charts, ADG reports,
+    breeding performance rankings, and profit/loss splits.
+  * Mama (Farm Partner): Reviews monthly herd growth, upcoming vaccine
+    schedules, and shared expense summaries.
+
+2. WEB NAVIGATION & LAYOUT ARCHITECTURE
+--------------------------------------------------------------------------------
+- Top Header Bar:
+  * App Title ("Mekala Mitra - Srikakulam Farm")
+  * Active User Switcher: [ You ] | [ Mama ] (tags all new records)
+  * Language Switcher: [ English ] | [ తెలుగు ]
+  * Quick Alert Bell: Shows count of overdue vaccines & due deliveries
+- Left Sidebar Navigation (6 Core Pages):
+  1. Dashboard (KPIs, Alerts & Growth Charts)
+  2. Herd Registry (60+ Goats Master Table)
+  3. Bulk Weight Log (Fast Monthly Grid Entry)
+  4. Health & Vaccination Calendar
+  5. Breeding & Kidding Tracker
+  6. Partner Expense & Sales Ledger
+
+3. WEB FUNCTIONAL MODULES
+--------------------------------------------------------------------------------
+[Page 1] Dashboard (Analytics & Alerts)
+- 4 Top KPI Cards: Total Active Goats | Pregnant Does | Avg Herd ADG (g/day) |
+  Net Farm Balance (₹).
+- Visual Charts:
+  * Line Chart: Average monthly weight gain (Grazing-only vs. Stall-fed).
+  * Bar Chart: Monthly Feed & Medicine Cost vs. Goat Sales Revenue.
+- Action Tables: Overdue/Upcoming Vaccines (next 7 days) & Expected Deliveries.
+
+[Page 2] Herd Registry (Master Goat Directory)
+- Full-width searchable and sortable data table of all ear-tagged goats.
+- Columns: Tag #, Photo, Gender, Breed, Age/DOB, Mother Tag, Latest Weight,
+  ADG Badge (Green/Yellow/Red), Status (Active/Pregnant/Sold/Deceased).
+- Actions: Add Single Goat, Bulk Import CSV, Edit Details, Mark Sold/Deceased.
+
+[Page 3] Bulk Weight & ADG Log (Keyboard-Fast Entry)
+- Spreadsheet-style table listing all active goats so you can type weights
+  rapidly using Tab/Enter keys after monthly weighing.
+- Auto-calculates:
+  ADG (g/day) = ((NewWeightKg - LastWeightKg) * 1000) / DaysSinceLastWeighing
+- Highlights slow growers (< 60 g/day) in Red for immediate deworming/feed check.
+
+[Page 4] Health & Vaccination Manager
+- Supports 1-Click "Apply to Whole Herd" (e.g., Deworming all 60 goats) or
+  Individual Goat Treatment.
+- Auto-schedules Next Due Date:
+  * Deworming: +90 days | ET & FMD Vaccines: +180 days | PPR: +3 years.
+- Exports printable vaccination history PDF/CSV for veterinary & NLM records.
+
+[Page 5] Breeding & Kidding Tracker
+- Logs Doe Tag #, Buck Tag #, and Mating Date -> auto-sets Expected Delivery
+  Date (+150 days).
+- Tracks kids born vs. kids survived per mother goat to rank top breeders.
+
+[Page 6] Partnership Expense & Sales Ledger
+- Records Feed, Fodder Labor, Medicines, Shed Upgrades, and Goat Sales.
+- Tracks "Paid By / Received By" (You vs. Mama) and auto-calculates each
+  partner's net investment and 50/50 (or custom) profit share.
+
+4. SHARED .NET 8/9 BACKEND & DATABASE (USED BY BOTH WEB & MOBILE)
+--------------------------------------------------------------------------------
+- REST API Endpoints:
+  * GET/POST/PUT /api/goats
+  * GET/POST     /api/weights (single & bulk array endpoint)
+  * GET/POST     /api/health  (single & batch herd endpoint)
+  * GET/POST/PUT /api/breeding
+  * GET/POST     /api/ledger  + GET /api/ledger/summary
+- Background Worker: Daily 7:00 AM IST job checking NextDueDate <= Today + 3
+  days and sending WhatsApp/Telegram alert notifications.
+================================================================================

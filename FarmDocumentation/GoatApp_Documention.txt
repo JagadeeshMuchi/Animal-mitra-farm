@@ -1,0 +1,145 @@
+================================================================================
+MEKALA MITRA - GOAT FARM MANAGEMENT APP (MOBILE & WEB SPECIFICATION)
+Tech Stack: Vue 3 (PWA) + .NET 8/9 Web API + PostgreSQL / SQL Server
+Location: Srikakulam, Andhra Pradesh | Herd Size: 60+ Goats (Semi-Intensive)
+================================================================================
+
+1. PRODUCT OVERVIEW & GOALS
+--------------------------------------------------------------------------------
+- App Name: Mekala Mitra
+- Platform: Responsive Web App + Installable Mobile PWA (Progressive Web App)
+  built from a single codebase for Android, iOS, and Desktop browsers.
+- Access Mode (No Login Required):
+  * App opens directly to the Home Dashboard with zero passwords or OTPs.
+  * A simple top-bar toggle ("You" vs. "Mama / Staff") tags who recorded
+    an entry and switches between full analytics and simplified field view.
+- Primary Users:
+  * You (Tech & Analytics Partner): Views growth charts, breeding rankings,
+    and partner expense/profit splits on mobile or desktop.
+  * Mama / Farm Staff (Field Operator): Uses large mobile buttons with
+    English + Telugu labels and offline support inside the shed.
+- Core Objective:
+  * Prevent sudden PPR/ET/FMD disease outbreaks via automated due alerts.
+  * Measure Average Daily Gain (ADG) to prove evening stall-feeding ROI.
+  * Identify top mother goats (twins/triplets) and track partner expenses.
+
+
+2. CORE MODULES & FUNCTIONAL REQUIREMENTS
+--------------------------------------------------------------------------------
+[Module A] Herd Registry (Ear-Tag Directory)
+- Register every goat with a unique physical ear-tag ID (e.g., SKL-001).
+- Fields: TagNumber, Photo, Gender (Male/Female), Breed, DateOfBirth (or
+  estimated age), MotherTagId, FatherTagId, Status (Active, Pregnant, Sold,
+  Deceased).
+- Filter herd by Status, Age Group (Kid <6m, Grower 6-12m, Adult >12m), or
+  Gender, plus instant search by Tag Number.
+
+[Module B] Vaccination & Deworming Scheduler
+- Supports both Batch Entry (all 60+ goats at once) and Individual Entry.
+- Auto-calculates Next Due Date using standard veterinary schedules:
+  * Deworming: Every 90 days (rotates Albendazole, Fenbendazole, Ivermectin).
+  * PPR Vaccine: Once at 3 months of age, then every 3 years.
+  * ET (Enterotoxaemia) & FMD: Every 180 days (pre-monsoon and pre-summer).
+- Visual Alerts: Overdue items highlighted in RED; due within 7 days in YELLOW.
+
+[Module C] Monthly Weight & Growth Rate (ADG) Tracker
+- Quick weight entry by typing or scanning the goat's ear-tag number.
+- Formula:
+  ADG (grams/day) = ((CurrentWeightKg - PreviousWeightKg) * 1000) / DaysBetween
+- Performance Color Badges:
+  * GREEN (> 90 g/day): Healthy stall-supplemented growth.
+  * YELLOW (60 - 90 g/day): Average growth; review feed ration.
+  * RED (< 60 g/day): Alert for immediate deworming or health check.
+
+[Module D] Breeding & Kidding Log
+- Record mating date and breeding buck Tag ID.
+- Auto-calculates Expected Kidding Date = MatingDate + 150 days.
+- Log actual delivery date, total kids born, and kids survived to rank the
+  best-performing mother goats (does).
+
+[Module E] Partnership Expense & Sales Ledger
+- Log feed, green fodder labor, medicines, shed upgrades, and goat sales.
+- Every transaction records PaidBy / ReceivedBy ("You" or "Mama") so the
+  system automatically calculates total investment and net profit split.
+
+
+3. MOBILE VS. DESKTOP WEB EXPERIENCE
+--------------------------------------------------------------------------------
+Mobile View (Field Mode - Inside the Shed):
+- Bottom navigation bar with 4 large touch buttons:
+  1. Home (Alerts)   2. Weigh   3. Health   4. Herd
+- Offline-First Sync: Saves weight and vaccine logs locally in IndexedDB
+  when signal is weak inside the metal shed; auto-syncs when online.
+- Bilingual Toggle (English / Telugu): One-tap switch for key labels such as
+  Weight (బరువు), Vaccine (టీకా), Deworming (నట్టల నివారణ), and Feed (మేత).
+
+Desktop Web View (Management Mode - Home / Office):
+- Full-screen growth charts comparing grazing-only vs. stall-fed weight gain.
+- One-click CSV / PDF export for vet records, NLM subsidy files, and monthly
+  partner settlement summaries.
+
+
+4. TECHNICAL ARCHITECTURE & DATABASE SCHEMA
+--------------------------------------------------------------------------------
+- Frontend: Vue 3 (Composition API) + TypeScript + Tailwind CSS + Pinia +
+  vite-plugin-pwa + Dexie.js (offline IndexedDB queue).
+- Backend: .NET 8/9 Web API + Entity Framework Core + BackgroundService
+  (daily 7:00 AM IST job to send WhatsApp/Telegram reminders for due vaccines).
+- Database Tables (PostgreSQL or SQL Server):
+
+  1. Goats
+     - Id (PK), TagNumber (Unique), PhotoUrl, Gender, Breed, DateOfBirth,
+       MotherTagId, FatherTagId, Status, CreatedAt
+
+  2. WeightLogs
+     - Id (PK), GoatId (FK), WeighedDate, WeightKg, DaysSinceLastWeighing,
+       AdgGrams, RecordedBy, Notes
+
+  3. HealthRecords
+     - Id (PK), GoatId (FK, Nullable for whole-herd batch), RecordType
+       (Vaccine / Deworming / Treatment), MedicineName, DoneDate,
+       NextDueDate, Cost, RecordedBy
+
+  4. BreedingRecords
+     - Id (PK), DoeId (FK), BuckId (FK), MatingDate, ExpectedDeliveryDate,
+       ActualDeliveryDate, KidsBorn, KidsAlive
+
+  5. LedgerEntries
+     - Id (PK), EntryDate, EntryType (Expense / Sale), Category, Amount,
+       PartnerName (You / Mama), GoatId (FK, Nullable), Notes
+
+
+5. SCREEN-BY-SCREEN SUMMARY
+--------------------------------------------------------------------------------
+Screen 1: Dashboard (Home)
+- Mobile: Top 3 alert cards (Overdue Vaccines, Due Deliveries, Low ADG) +
+  quick action buttons + You/Mama toggle.
+- Desktop: 4 KPI summary cards + Weight Trend Chart + Upcoming Schedule table.
+
+Screen 2: Goat Directory (Herd)
+- Mobile: Search bar by Tag # + scrollable goat cards with photo & latest weight.
+- Desktop: Filterable table sorted by ADG, age, status, and kids produced.
+
+Screen 3: Quick Weigh Screen
+- Mobile: Large Tag # input + numeric Kg keypad + instant Green/Yellow/Red ADG badge.
+- Desktop: Spreadsheet-style bulk weight entry grid for weighing all 60 goats fast.
+
+Screen 4: Health & Vaccines
+- Mobile: "Due This Week" checklist with 1-tap "Mark Done" (single or all goats).
+- Desktop: Full vaccination calendar + medicine expense log.
+
+Screen 5: Partner Ledger
+- Mobile: Simple "+ Add Expense / Sale" form with You / Mama selector.
+- Desktop: Monthly Profit & Loss breakdown, feed cost per kg gained, and
+  automated partner settlement calculation.
+================================================================================
+
+Quick summary for above documentation :
+
+Line-by-Line Walkthrough above documention
+
+• Section 1 (Product Overview): Defines Mekala Mitra as a single codebase (Vue 3 PWA + .NET API) that works on both phones and desktops. Instead of a login screen that slows down farm workers, it opens straight to the dashboard with a simple You / Mama toggle at the top.
+• Section 2 (Core Modules A–E): Covers the five daily workflows—ear-tag profiles (Module A), automated 90-day deworming and 180-day vaccine reminders (Module B), automatic grams-per-day weight gain calculation (Module C), 150-day pregnancy tracking (Module D), and a shared expense/profit ledger (Module E).
+• Section 3 (Mobile vs. Desktop): Splits the experience by where it is used—big Telugu/English buttons and offline saving inside the metal shed on mobile, and charts plus CSV/PDF reports on your desktop.
+• Section 4 (Technical Architecture & Schema): Lists your exact .NET 8/9 + Vue 3 stack, the 7:00 AM daily reminder background job, and the 5 database tables (Goats, WeightLogs, HealthRecords, BreedingRecords, LedgerEntries) you need to create in EF Core.
+• Section 5 (Screen-by-Screen Summary): Maps out the exact 5 screens you will build in Vue so you can code them one by one without missing any field.
